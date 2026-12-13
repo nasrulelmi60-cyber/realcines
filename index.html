@@ -1,0 +1,2332 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CINEFORGE VFX Studio — AI Video Cinematography &amp; Photorealistic Prompt Generator</title>
+  <style>
+    :root {
+      --bg-950: #09090d;
+      --bg-900: #111118;
+      --bg-850: #171721;
+      --bg-800: #1f1f2c;
+      --border: #2b2b3b;
+      --border-soft: rgba(255, 255, 255, 0.08);
+      --text-100: #f4f4f7;
+      --text-300: #c8c8d4;
+      --text-400: #9090a4;
+      --amber: #f59e0b;
+      --amber-bright: #fbbf24;
+      --amber-dim: rgba(245, 158, 11, 0.14);
+      --emerald: #10b981;
+      --emerald-dim: rgba(16, 185, 129, 0.14);
+      --rose: #f43f5e;
+      --sky: #38bdf8;
+      --radius-lg: 16px;
+      --radius-md: 11px;
+      --radius-sm: 8px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-950);
+      color: var(--text-100);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: var(--bg-900); }
+    ::-webkit-scrollbar-thumb { background: #303042; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--amber); }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(17, 17, 24, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+    }
+
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #09090d;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title span.gold { color: var(--amber); }
+
+    .badge-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .dot-pulse {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--emerald);
+      animation: pulse 1.8s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .brand-sub { font-size: 11px; color: var(--text-400); margin-top: 1px; }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .api-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-950);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 4px 8px;
+    }
+
+    .api-bar input {
+      background: transparent;
+      border: none;
+      color: var(--text-100);
+      font-size: 11.5px;
+      width: 185px;
+      padding: 4px;
+      box-shadow: none;
+    }
+
+    .api-bar input:focus { box-shadow: none; }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-800);
+      color: var(--text-100);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+      text-decoration: none;
+      user-select: none;
+    }
+
+    .btn:hover:not(:disabled) { border-color: #46465e; background: #272736; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-amber {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      border-color: transparent;
+      color: #09090d;
+      font-weight: 700;
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.22);
+    }
+
+    .btn-amber:hover:not(:disabled) {
+      background: linear-gradient(135deg, #fbbf24, #f97316);
+      border-color: transparent;
+    }
+
+    .btn-emerald {
+      background: var(--emerald-dim);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+
+    .btn-emerald:hover:not(:disabled) {
+      background: rgba(16, 185, 129, 0.24);
+      border-color: var(--emerald);
+    }
+
+    .btn-amber-soft {
+      background: var(--amber-dim);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: var(--amber-bright);
+    }
+
+    .btn-amber-soft:hover:not(:disabled) { background: rgba(245, 158, 11, 0.24); }
+    .btn-sm { padding: 5px 10px; font-size: 11px; border-radius: var(--radius-sm); }
+
+    .lang-pill {
+      display: inline-flex;
+      background: var(--bg-950);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 3px;
+    }
+
+    .lang-pill button {
+      border: none;
+      background: transparent;
+      color: var(--text-400);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .lang-pill button.active { background: var(--amber); color: #09090d; }
+
+    .workspace {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.95fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .workspace { grid-template-columns: 1fr; padding: 14px; }
+    }
+
+    .col-stack { display: flex; flex-direction: column; gap: 16px; }
+
+    .card {
+      background: var(--bg-900);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .step-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-100);
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--amber-dim);
+      color: var(--amber-bright);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .seg-tabs {
+      display: inline-flex;
+      background: var(--bg-950);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-tabs button {
+      border: none;
+      background: transparent;
+      color: var(--text-400);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .seg-tabs button.active {
+      background: var(--amber);
+      color: #09090d;
+      font-weight: 700;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-300);
+      margin-bottom: 6px;
+    }
+
+    textarea, select, input[type="text"], input[type="url"], input[type="password"] {
+      width: 100%;
+      background: var(--bg-950);
+      border: 1px solid var(--border);
+      color: var(--text-100);
+      font-family: inherit;
+      font-size: 13px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    textarea:focus, select:focus, input[type="text"]:focus, input[type="url"]:focus {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+    }
+
+    textarea { resize: vertical; min-height: 86px; line-height: 1.55; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+    @media (max-width: 600px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .choice-card {
+      background: var(--bg-850);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.15s;
+      user-select: none;
+    }
+
+    .choice-card:hover { border-color: #46465e; }
+
+    .choice-card.active {
+      background: var(--amber-dim);
+      border-color: var(--amber);
+      color: var(--amber-bright);
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.12);
+    }
+
+    .choice-card .c-title { font-size: 12px; font-weight: 700; display: block; }
+    .choice-card .c-sub { font-size: 10px; color: var(--text-400); display: block; margin-top: 2px; }
+    .choice-card.active .c-sub { color: #fde68a; }
+
+    .chips-wrap { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .chip {
+      background: var(--bg-850);
+      border: 1px solid var(--border);
+      color: var(--text-300);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 6px 11px;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: 0.15s;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .chip:hover { border-color: #4a4a64; }
+    .chip.active { background: var(--amber-dim); border-color: var(--amber); color: var(--amber-bright); }
+
+    .preset-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+
+    .preset-btn {
+      background: var(--bg-850);
+      border: 1px dashed #3a3a4e;
+      color: var(--text-300);
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .preset-btn:hover { border-style: solid; border-color: var(--amber); color: var(--amber-bright); }
+
+    .dropzone {
+      border: 2px dashed #343448;
+      background: var(--bg-950);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.18s;
+      position: relative;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--amber);
+      background: rgba(245, 158, 11, 0.04);
+    }
+
+    .ref-preview-box { position: relative; display: inline-block; max-width: 100%; }
+
+    .ref-preview-box img {
+      max-height: 210px;
+      max-width: 100%;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      display: block;
+      margin: 0 auto;
+    }
+
+    .remove-img-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(244, 63, 94, 0.92);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .out-block {
+      background: var(--bg-950);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .out-block:last-child { margin-bottom: 0; }
+
+    .out-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .tag-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .tag-amber { color: var(--amber-bright); }
+    .tag-emerald { color: #34d399; }
+    .tag-rose { color: #fb7185; }
+    .tag-sky { color: #38bdf8; }
+
+    .editable-area {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-100);
+      outline: none;
+      padding: 6px 8px;
+      border-radius: 6px;
+      min-height: 54px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .editable-area:focus {
+      background: rgba(255, 255, 255, 0.03);
+      box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.45);
+    }
+
+    .editable-mono { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-300); }
+
+    .video-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #050508;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .video-stage video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      background: #000;
+    }
+
+    .video-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px;
+      background: radial-gradient(circle at center, #161622 0%, #09090d 100%);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--bg-950);
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-top: 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--amber), var(--emerald));
+      transition: width 0.12s linear;
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-400);
+      background: var(--bg-950);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 50;
+      display: none;
+    }
+
+    .drawer-backdrop.open { display: block; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-900);
+      border-left: 1px solid var(--border);
+      z-index: 55;
+      transform: translateX(100%);
+      transition: transform 0.25s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-head {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hist-item {
+      background: var(--bg-950);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .toast-box {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      max-width: 340px;
+    }
+
+    .toast {
+      pointer-events: auto;
+      background: #1b1b26;
+      border: 1px solid var(--border);
+      color: var(--text-100);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      animation: slideIn 0.2s ease;
+    }
+
+    .toast.success { border-color: rgba(16, 185, 129, 0.6); color: #a7f3d0; }
+    .toast.warn { border-color: rgba(245, 158, 11, 0.6); color: #fde68a; }
+
+    @keyframes slideIn {
+      from { transform: translateY(10px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .hidden { display: none !important; }
+    .hint-text { font-size: 11px; color: var(--text-400); margin-top: 6px; }
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid currentColor;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Container -->
+  <div id="toast-box" class="toast-box"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">&#127916;</div>
+        <div>
+          <div class="brand-title">
+            CINEFORGE <span class="gold">VFX STUDIO</span>
+            <span class="badge-live"><span class="dot-pulse"></span> ANTI-CGI PHOTOREAL</span>
+          </div>
+          <div id="ui-subtitle" class="brand-sub">Sutradara Sinematografi &amp; Arsitek Prompt Video AI (Google Veo &bull; Kling AI &bull; Hailuo AI)</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <!-- Input API Key Gratis -->
+        <div class="api-bar" title="Masukkan Gemini API Key dari Google AI Studio">
+          <span style="font-size:12px;">&#128273;</span>
+          <input type="password" id="gemini-api-key" placeholder="Tempel Gemini API Key (AIzaSy...)" />
+          <button type="button" class="btn btn-sm btn-amber" onclick="saveUserApiKey()">Simpan</button>
+        </div>
+
+        <!-- UI Language Toggle -->
+        <div class="lang-pill" title="Bahasa Antarmuka / UI Language">
+          <button type="button" id="ui-lang-id" class="active" onclick="setUiLanguage('id')">ID</button>
+          <button type="button" id="ui-lang-en" onclick="setUiLanguage('en')">EN</button>
+        </div>
+
+        <button type="button" class="btn" onclick="resetWorkspace()">
+          <span>&#8634;</span> <span data-i18n="btnReset">Reset</span>
+        </button>
+
+        <button type="button" class="btn btn-amber-soft" onclick="toggleHistoryDrawer()">
+          <span>&#127902;</span> <span data-i18n="btnHistory">Riwayat</span> (<span id="hist-badge">0</span>)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main 2-Column Studio Workspace -->
+  <main class="workspace">
+
+    <!-- LEFT COLUMN: Director Inputs & Cinematography Controls -->
+    <div class="col-stack">
+
+      <!-- STEP 01: Mode, Target AI & Output Language -->
+      <section class="card">
+        <div class="card-header">
+          <div class="step-title">
+            <span class="step-num">01</span>
+            <span data-i18n="step1Title">Mode Produksi, Target AI &amp; Bahasa Output</span>
+          </div>
+
+          <div class="seg-tabs">
+            <button type="button" id="mode-t2v" class="active" onclick="setMode('t2v')">Text-to-Video</button>
+            <button type="button" id="mode-i2v" onclick="setMode('i2v')">Image-to-Video</button>
+          </div>
+        </div>
+
+        <!-- Target Generator AI -->
+        <div style="margin-bottom: 14px;">
+          <label class="field-label" data-i18n="lblTargetEngine">Target Generator Video AI</label>
+          <div class="grid-3" id="engine-cards">
+            <div class="choice-card active" data-engine="Google Veo" onclick="selectEngine(this)">
+              <span class="c-title">Google Veo</span>
+              <span class="c-sub" data-i18n="engVeoSub">Fisika &amp; Narasi Sinematik</span>
+            </div>
+            <div class="choice-card" data-engine="Kling AI" onclick="selectEngine(this)">
+              <span class="c-title">Kling AI</span>
+              <span class="c-sub" data-i18n="engKlingSub">Mikro-Ekspresi &amp; Lensa</span>
+            </div>
+            <div class="choice-card" data-engine="Hailuo AI" onclick="selectEngine(this)">
+              <span class="c-title">Hailuo AI</span>
+              <span class="c-sub" data-i18n="engHailuoSub">Dinamika Gerak Tinggi</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Output Language Selector -->
+        <div>
+          <label for="output-lang-mode" class="field-label" data-i18n="lblOutputLang">Bahasa Hasil Script &amp; Master Prompt</label>
+          <select id="output-lang-mode" onchange="onOutputLanguageChange()">
+            <option value="bilingual">Inggris + Script &amp; Terjemahan Indonesia (Direkomendasikan)</option>
+            <option value="id-full">Bahasa Indonesia Penuh (Prompt, Script &amp; Arahan)</option>
+            <option value="en-only">Bahasa Inggris Saja (Prompt &amp; Arahan Teknis)</option>
+          </select>
+          <p id="output-lang-hint" class="hint-text">Master Prompt disusun dalam bahasa Inggris standar sinema agar akurat di Veo/Kling/Hailuo, disertai terjemahan &amp; narasi lengkap Bahasa Indonesia.</p>
+        </div>
+
+        <!-- Image-to-Video Panel -->
+        <div id="i2v-section" class="hidden" style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+            <label class="field-label" style="margin:0;" data-i18n="lblRefImg">Foto Referensi Frame Awal (Start Frame)</label>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <label style="font-size:11px; color:var(--text-300); display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+                <input type="checkbox" id="lock-consistency" checked style="accent-color: var(--amber);" />
+                <span data-i18n="lblLockConsistency">Kunci Wajah &amp; Latar</span>
+              </label>
+              <button type="button" id="btn-analyze-photo" class="btn btn-emerald btn-sm" disabled onclick="analyzeReferencePhoto()">
+                <span>&#10024;</span> <span data-i18n="btnAnalyzePhoto">Analisis Foto dengan AI</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="dropzone" class="dropzone" onclick="document.getElementById('ref-file-input').click()">
+            <input type="file" id="ref-file-input" accept="image/*" class="hidden" onchange="handleRefImageSelect(event)" />
+            <div id="dropzone-empty">
+              <div style="font-size: 22px; margin-bottom: 4px;">&#128247;</div>
+              <div style="font-size: 12px; font-weight: 600;" data-i18n="dropTitle">Klik untuk unggah atau seret foto referensi ke sini</div>
+              <div class="hint-text" data-i18n="dropSub">Mendukung JPG, PNG, WEBP. Wajah, pakaian &amp; latar belakang asli akan dipertahankan.</div>
+            </div>
+            <div id="dropzone-preview" class="hidden">
+              <div class="ref-preview-box">
+                <img id="ref-img-thumb" src="" alt="Referensi Frame" />
+                <button type="button" class="remove-img-btn" onclick="clearReferenceImage(event)" title="Hapus Gambar">&times;</button>
+              </div>
+              <div id="ref-img-meta" class="hint-text" style="color: #6ee7b7; margin-top: 6px;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 02: Scene Concept, Subject & Micro-Realism -->
+      <section class="card">
+        <div class="card-header">
+          <div class="step-title">
+            <span class="step-num">02</span>
+            <span data-i18n="step2Title">Ide Adegan, Subjek &amp; Mikro-Realisme</span>
+          </div>
+          <span style="font-family: var(--font-mono); font-size: 10px; color: var(--emerald);">100% LIVE-ACTION</span>
+        </div>
+
+        <!-- 1-Click Sample Presets -->
+        <div class="preset-bar">
+          <button type="button" class="preset-btn" onclick="applySamplePreset('human-golden')">&#9728; Potret Manusia Golden Hour</button>
+          <button type="button" class="preset-btn" onclick="applySamplePreset('tiger-mist')">&#128005; Harimau Sumatera di Hutan Kabut</button>
+          <button type="button" class="preset-btn" onclick="applySamplePreset('rain-street')">&#127783; Adegan Hujan Sinematik</button>
+        </div>
+
+        <div style="margin-bottom: 14px;">
+          <label for="scene-idea" class="field-label" data-i18n="lblSceneIdea">Ide Mentah / Konsep Adegan (Bahasa Indonesia atau Inggris)</label>
+          <textarea id="scene-idea" placeholder="Contoh: Seorang wanita muda berdiri di tepi dermaga kayu saat matahari terbenam, angin laut menerpa helai rambutnya yang terurai, ia menoleh perlahan ke arah kamera dengan tatapan hangat dan senyum tipis..."></textarea>
+        </div>
+
+        <!-- Subject Selector -->
+        <div style="margin-bottom: 14px;">
+          <label class="field-label" data-i18n="lblSubjectType">Kategori Subjek Utama</label>
+          <div class="grid-2" id="subject-cards">
+            <div class="choice-card active" data-subject="human" onclick="selectSubject(this)">
+              <span class="c-title">&#129489; <span data-i18n="subHuman">Manusia Asli</span></span>
+              <span class="c-sub" data-i18n="subHumanDesc">Pori kulit, ekspresi mikro, kedipan mata, lipatan kain</span>
+            </div>
+            <div class="choice-card" data-subject="animal" onclick="selectSubject(this)">
+              <span class="c-title">&#128062; <span data-i18n="subAnimal">Hewan Asli</span></span>
+              <span class="c-sub" data-i18n="subAnimalDesc">Helai bulu/sisik, pantulan mata, otot anatomis</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Micro-Realism Chips -->
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <label class="field-label" style="margin:0;" data-i18n="lblRealismChips">Detail Anatomi &amp; Fisika Nyata (Klik untuk aktif/nonaktif)</label>
+            <button type="button" class="btn btn-sm" onclick="toggleAllChips()" data-i18n="btnToggleAll">Pilih Semua</button>
+          </div>
+          <div id="realism-chips" class="chips-wrap"></div>
+        </div>
+      </section>
+
+      <!-- STEP 03: Cinematography, Lens, Lighting & Format -->
+      <section class="card">
+        <div class="card-header">
+          <div class="step-title">
+            <span class="step-num">03</span>
+            <span data-i18n="step3Title">Sinematografi, Kamera, Pencahayaan &amp; Rasio</span>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 12px;">
+          <div>
+            <label for="shot-type" class="field-label" data-i18n="lblShotType">Jenis Bidikan (Shot Type)</label>
+            <select id="shot-type">
+              <option value="Medium close-up shot">Medium Close-Up (Fokus Wajah &amp; Emosi)</option>
+              <option value="Extreme close-up shot focusing on eyes and skin texture">Extreme Close-Up (Detail Mata &amp; Tekstur)</option>
+              <option value="Medium waist-up shot">Medium Shot (Pinggang ke Atas)</option>
+              <option value="Wide establishing cinematic shot">Wide Shot (Subjek &amp; Lanskap Luas)</option>
+              <option value="Low-angle tracking shot">Low-Angle Shot (Sudut Rendah Dramatis)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="cam-motion" class="field-label" data-i18n="lblCamMotion">Pergerakan Kamera</label>
+            <select id="cam-motion">
+              <option value="subtle organic handheld camera movement with natural micro-shakes">Handheld Organik (Dokumenter Nyata)</option>
+              <option value="smooth Steadicam tracking shot following the subject">Smooth Tracking Shot (Steadicam)</option>
+              <option value="slow cinematic dolly push-in toward the subject">Slow Dolly Push-In (Mendekat Halus)</option>
+              <option value="slow orbital camera arc around the subject">Slow Orbital Arc (Melingkari Subjek)</option>
+              <option value="locked-off tripod static shot with natural subject movement">Static Tripod (Kamera Diam)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="cam-lens" class="field-label" data-i18n="lblCamLens">Kamera Cinema &amp; Lensa</label>
+            <select id="cam-lens">
+              <option value="shot on ARRI Alexa Mini LF, 35mm prime lens at f/1.8 shallow depth of field with natural optical bokeh">ARRI Alexa Mini LF &bull; 35mm f/1.8</option>
+              <option value="shot on ARRI Alexa Mini, 50mm cinema lens at f/1.4 with creamy background separation">ARRI Alexa Mini &bull; 50mm f/1.4</option>
+              <option value="shot on RED V-Raptor 8K VV, 85mm portrait telephoto lens at f/1.4">RED V-Raptor 8K &bull; 85mm f/1.4</option>
+              <option value="shot on Kodak Vision3 500T 35mm celluloid film, 40mm anamorphic lens at f/2.0">Kodak Vision3 35mm &bull; 40mm Anamorphic</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="lighting" class="field-label" data-i18n="lblLighting">Pencahayaan &amp; Atmosfer</label>
+            <select id="lighting">
+              <option value="warm golden hour sunlight with cinematic rim light and subtle floating dust particles">Golden Hour Sunlight + Rim Light</option>
+              <option value="soft diffused overcast daylight with realistic natural shadows and gentle breeze">Soft Overcast Daylight (Mendung Alami)</option>
+              <option value="volumetric light rays piercing through light morning mist and humid air">Volumetric Light + Kabut Pagi</option>
+              <option value="dramatic natural window light with deep chiaroscuro shadows">Natural Window Light (Indoor Dramatis)</option>
+              <option value="moody blue hour twilight with wet reflective surfaces and light rain">Blue Hour Twilight + Hujan Tipis</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="aspect-ratio" class="field-label" data-i18n="lblAspect">Rasio Aspek (Aspect Ratio)</label>
+            <select id="aspect-ratio">
+              <option value="16:9">16:9 (Widescreen Sinematik / YouTube)</option>
+              <option value="9:16">9:16 (Vertikal Reels / TikTok / Shorts)</option>
+              <option value="2.39:1">2.39:1 (Anamorphic Cinema Scope)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="duration-sec" class="field-label" data-i18n="lblDuration">Durasi &amp; Kecepatan Frame</label>
+            <select id="duration-sec">
+              <option value="5s | 24fps real-time cinematic motion">5 Detik &bull; 24fps Real-Time</option>
+              <option value="6s | slow motion 60fps capturing subtle micro-movements">6 Detik &bull; Slow Motion 60fps</option>
+              <option value="8s | 24fps continuous single-take shot">8 Detik &bull; 24fps Long Take</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Primary Generate Actions -->
+        <div class="grid-2" style="margin-top: 14px;">
+          <button type="button" id="btn-generate-ai" class="btn btn-amber" style="padding: 12px 16px; font-size: 13px;" onclick="handleGenerateScriptAndPrompt(true)">
+            <span>&#10024;</span> <span data-i18n="btnGenAI">Hasilkan Script &amp; Prompt AI</span>
+          </button>
+          <button type="button" class="btn" style="padding: 12px 16px; font-size: 13px;" onclick="handleGenerateScriptAndPrompt(false)">
+            <span>&#9881;</span> <span data-i18n="btnGenInstant">Susun Instan (Mode Offline)</span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT COLUMN: Structured Script/Prompt Monitor & Video Studio -->
+    <div class="col-stack">
+
+      <!-- MONITOR OUTPUT CARD -->
+      <section class="card">
+        <div class="card-header">
+          <div class="step-title">
+            <span class="step-num" style="background: var(--emerald-dim); color: #6ee7b7;">OUT</span>
+            <span data-i18n="monitorTitle">Monitor Output Script &amp; Prompt</span>
+          </div>
+
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" onclick="saveCurrentToHistory()">
+              <span>&#128278;</span> <span data-i18n="btnSave">Simpan</span>
+            </button>
+            <button type="button" class="btn btn-amber-soft btn-sm" onclick="copyAllOutputs()">
+              <span>&#128203;</span> <span data-i18n="btnCopyAll">Salin Semua</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Status Bar -->
+        <div id="gen-status-bar" class="meta-strip" style="margin-bottom: 12px;">
+          <span id="gen-engine-status">&#9679; Siap (Google Veo &bull; Text-to-Video)</span>
+          <span id="gen-char-count">0 karakter</span>
+        </div>
+
+        <!-- 1. [MASTER PROMPT] -->
+        <div class="out-block">
+          <div class="out-head">
+            <span class="tag-label tag-amber">[MASTER PROMPT]</span>
+            <button type="button" class="btn btn-sm" onclick="copySingleField('out-master', 'Master Prompt')">Salin</button>
+          </div>
+          <div id="out-master" class="editable-area" contenteditable="true" oninput="updateCharacterCounter()"></div>
+        </div>
+
+        <!-- 2. [SCRIPT & NARASI BAHASA INDONESIA] -->
+        <div id="block-indonesian-script" class="out-block">
+          <div class="out-head">
+            <span class="tag-label tag-emerald">[SCRIPT &amp; NARASI BAHASA INDONESIA]</span>
+            <button type="button" class="btn btn-sm" onclick="copySingleField('out-id-script', 'Script Bahasa Indonesia')">Salin</button>
+          </div>
+          <div id="out-id-script" class="editable-area" contenteditable="true"></div>
+        </div>
+
+        <!-- 3. [NEGATIVE PROMPT] -->
+        <div class="out-block">
+          <div class="out-head">
+            <span class="tag-label tag-rose">[NEGATIVE PROMPT]</span>
+            <button type="button" class="btn btn-sm" onclick="copySingleField('out-negative', 'Negative Prompt')">Salin</button>
+          </div>
+          <div id="out-negative" class="editable-area editable-mono" contenteditable="true"></div>
+        </div>
+
+        <!-- 4. [ARAHAN KAMERA & GERAKAN] -->
+        <div class="out-block">
+          <div class="out-head">
+            <span class="tag-label tag-sky">[ARAHAN KAMERA &amp; GERAKAN]</span>
+            <button type="button" class="btn btn-sm" onclick="copySingleField('out-camera-notes', 'Arahan Kamera')">Salin</button>
+          </div>
+          <div id="out-camera-notes" class="editable-area" contenteditable="true"></div>
+        </div>
+      </section>
+
+      <!-- INTEGRATED VIDEO PREVIEW & DOWNLOAD STUDIO -->
+      <section class="card">
+        <div class="card-header">
+          <div class="step-title">
+            <span class="step-num">&#9654;</span>
+            <span data-i18n="videoStudioTitle">Pratinjau &amp; Unduh Video</span>
+          </div>
+          <span id="video-source-pill" class="badge-live" style="background: rgba(255,255,255,0.06); color: var(--text-300); border-color: var(--border);">
+            Belum Ada Video
+          </span>
+        </div>
+
+        <!-- Source Controls: Render Simulation, Upload Local Video, or Load Video URL -->
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom: 10px;">
+          <button type="button" id="btn-render-sim" class="btn btn-emerald" style="flex:1; min-width: 195px;" onclick="renderPreviewSimulation()">
+            <span>&#127909;</span> <span data-i18n="btnRenderSim">Render Pratinjau Video (Simulasi)</span>
+          </button>
+
+          <label class="btn" style="cursor:pointer;">
+            <span>&#128193;</span> <span data-i18n="btnLoadFile">Muat File Video</span>
+            <input type="file" id="local-video-input" accept="video/*" class="hidden" onchange="handleLocalVideoUpload(event)" />
+          </label>
+        </div>
+
+        <!-- Load External Video URL -->
+        <div style="display:flex; gap:8px; margin-bottom: 12px;">
+          <input type="url" id="ext-video-url" placeholder="Tempel URL video hasil render (.mp4 / .webm) di sini..." />
+          <button type="button" class="btn" style="white-space:nowrap;" onclick="loadExternalVideoUrl()" data-i18n="btnLoadUrl">Muat URL Video</button>
+        </div>
+
+        <!-- Render Progress Bar -->
+        <div id="sim-progress-wrap" class="hidden" style="margin-bottom: 12px;">
+          <div style="display:flex; justify-content:space-between; font-size:11px; font-family:var(--font-mono); color:#6ee7b7;">
+            <span id="sim-progress-text">Merender pratinjau sinematik 4 detik...</span>
+            <span id="sim-progress-pct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="sim-progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <!-- Offscreen Canvas for Simulation Recording -->
+        <canvas id="sim-canvas" width="1280" height="720" class="hidden"></canvas>
+
+        <!-- HTML5 Video Player -->
+        <div class="video-stage">
+          <video id="studio-video-player" controls playsinline preload="metadata"></video>
+          <div id="video-empty-state" class="video-placeholder">
+            <div style="font-size: 28px; margin-bottom: 6px;">&#127910;</div>
+            <div style="font-size: 13px; font-weight: 700; color: var(--text-100);" data-i18n="vidEmptyTitle">Pemutar Pratinjau Video Siap</div>
+            <div class="hint-text" style="max-width: 340px;" data-i18n="vidEmptyDesc">
+              Klik "Render Pratinjau Video (Simulasi)" untuk membuat klip pratinjau langsung di browser, atau muat file/URL video hasil render dari Veo, Kling, atau Hailuo AI.
+            </div>
+          </div>
+        </div>
+
+        <!-- Video Metadata & Download Buttons -->
+        <div class="meta-strip">
+          <span id="vid-meta-format">Format: -</span>
+          <span id="vid-meta-size">Ukuran: -</span>
+          <span id="vid-meta-res">Resolusi: -</span>
+        </div>
+
+        <div class="grid-2">
+          <button type="button" id="btn-download-video" class="btn btn-amber" disabled onclick="downloadActiveVideo()">
+            <span>&#11015;</span> <span data-i18n="btnDownloadVid">Unduh Video</span>
+          </button>
+
+          <div class="grid-2" style="gap: 8px;">
+            <button type="button" class="btn" onclick="exportPromptFile('txt')">&#128196; Unduh .TXT</button>
+            <button type="button" class="btn" onclick="exportPromptFile('json')">&#128209; Unduh .JSON</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Saved History Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop" onclick="toggleHistoryDrawer()"></div>
+  <aside id="history-drawer" class="drawer" aria-label="Riwayat Adegan">
+    <div class="drawer-head">
+      <strong style="font-size: 14px;">&#127902; Riwayat Adegan Tersimpan</strong>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-sm" style="color: #fb7185;" onclick="clearHistory()">Hapus Semua</button>
+        <button type="button" class="btn btn-sm" onclick="toggleHistoryDrawer()">&times;</button>
+      </div>
+    </div>
+    <div id="history-list" class="drawer-body"></div>
+  </aside>
+
+  <!-- Hidden Clipboard Fallback Input -->
+  <textarea id="copy-buffer" style="position:fixed; left:-9999px; top:-9999px;" aria-hidden="true"></textarea>
+
+  <script>
+    // =========================================================================
+    // 1. DEFENSIVE GLOBAL ERROR PROTECTION & SAFE STORAGE
+    // =========================================================================
+    window.onerror = function (msg) {
+      try {
+        showToast("Peringatan sistem: " + String(msg).slice(0, 80), "warn");
+      } catch (_) {}
+      return true;
+    };
+
+    window.addEventListener("unhandledrejection", function (event) {
+      if (event && typeof event.preventDefault === "function") {
+        event.preventDefault();
+      }
+    });
+
+    const memoryStore = {};
+    const safeStorage = {
+      getItem: function (key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (_) {
+          return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+        }
+      },
+      setItem: function (key, val) {
+        try {
+          window.localStorage.setItem(key, val);
+        } catch (_) {
+          memoryStore[key] = val;
+        }
+      },
+      removeItem: function (key) {
+        try {
+          window.localStorage.removeItem(key);
+        } catch (_) {
+          delete memoryStore[key];
+        }
+      }
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE & I18N DICTIONARY
+    // =========================================================================
+    const GEMINI_MODEL = "gemini-3.5-flash-lite";
+    const HISTORY_KEY = "cineforge_vfx_history_v2";
+    const API_STORAGE_KEY = "cineforge_gemini_api_key";
+
+    const state = {
+      uiLang: "id",
+      mode: "t2v",
+      targetEngine: "Google Veo",
+      subjectType: "human",
+      refImageBase64: null,
+      refImageMime: null,
+      refImageDataUrl: null,
+      history: [],
+      videoBlob: null,
+      videoUrl: null,
+      videoExt: "webm",
+      videoOrigin: "none",
+      isRenderingSim: false
+    };
+
+    const I18N = {
+      id: {
+        subtitle: "Sutradara Sinematografi & Arsitek Prompt Video AI (Google Veo • Kling AI • Hailuo AI)",
+        btnReset: "Reset",
+        btnHistory: "Riwayat",
+        step1Title: "Mode Produksi, Target AI & Bahasa Output",
+        lblTargetEngine: "Target Generator Video AI",
+        engVeoSub: "Fisika & Narasi Sinematik",
+        engKlingSub: "Mikro-Ekspresi & Lensa",
+        engHailuoSub: "Dinamika Gerak Tinggi",
+        lblOutputLang: "Bahasa Hasil Script & Master Prompt",
+        lblRefImg: "Foto Referensi Frame Awal (Start Frame)",
+        lblLockConsistency: "Kunci Wajah & Latar",
+        btnAnalyzePhoto: "Analisis Foto dengan AI",
+        dropTitle: "Klik untuk unggah atau seret foto referensi ke sini",
+        dropSub: "Mendukung JPG, PNG, WEBP. Wajah, pakaian & latar belakang asli akan dipertahankan.",
+        step2Title: "Ide Adegan, Subjek & Mikro-Realisme",
+        lblSceneIdea: "Ide Mentah / Konsep Adegan (Bahasa Indonesia atau Inggris)",
+        lblSubjectType: "Kategori Subjek Utama",
+        subHuman: "Manusia Asli",
+        subHumanDesc: "Pori kulit, ekspresi mikro, kedipan mata, lipatan kain",
+        subAnimal: "Hewan Asli",
+        subAnimalDesc: "Helai bulu/sisik, pantulan mata, otot anatomis",
+        lblRealismChips: "Detail Anatomi & Fisika Nyata (Klik untuk aktif/nonaktif)",
+        btnToggleAll: "Pilih Semua",
+        step3Title: "Sinematografi, Kamera, Pencahayaan & Rasio",
+        lblShotType: "Jenis Bidikan (Shot Type)",
+        lblCamMotion: "Pergerakan Kamera",
+        lblCamLens: "Kamera Cinema & Lensa",
+        lblLighting: "Pencahayaan & Atmosfer",
+        lblAspect: "Rasio Aspek (Aspect Ratio)",
+        lblDuration: "Durasi & Kecepatan Frame",
+        btnGenAI: "Hasilkan Script & Prompt AI",
+        btnGenInstant: "Susun Instan (Mode Offline)",
+        monitorTitle: "Monitor Output Script & Prompt",
+        btnSave: "Simpan",
+        btnCopyAll: "Salin Semua",
+        videoStudioTitle: "Pratinjau & Unduh Video",
+        btnRenderSim: "Render Pratinjau Video (Simulasi)",
+        btnLoadFile: "Muat File Video",
+        btnLoadUrl: "Muat URL Video",
+        vidEmptyTitle: "Pemutar Pratinjau Video Siap",
+        vidEmptyDesc: "Klik \"Render Pratinjau Video (Simulasi)\" untuk membuat klip pratinjau langsung di browser, atau muat file/URL video hasil render dari Veo, Kling, atau Hailuo AI.",
+        btnDownloadVid: "Unduh Video"
+      },
+      en: {
+        subtitle: "Cinematography Director & Photorealistic AI Video Prompt Studio (Google Veo • Kling AI • Hailuo AI)",
+        btnReset: "Reset",
+        btnHistory: "History",
+        step1Title: "Production Mode, Target AI & Output Language",
+        lblTargetEngine: "Target AI Video Generator",
+        engVeoSub: "Physics & Cinematic Narrative",
+        engKlingSub: "Micro-Expressions & Lens",
+        engHailuoSub: "High Motion Dynamics",
+        lblOutputLang: "Script & Master Prompt Language",
+        lblRefImg: "Start Frame Reference Photo",
+        lblLockConsistency: "Lock Face & Background",
+        btnAnalyzePhoto: "Analyze Photo with AI",
+        dropTitle: "Click to upload or drag & drop reference photo here",
+        dropSub: "Supports JPG, PNG, WEBP. Original face, wardrobe & environment are preserved.",
+        step2Title: "Scene Idea, Subject & Micro-Realism",
+        lblSceneIdea: "Raw Scene Idea / Concept (Indonesian or English)",
+        lblSubjectType: "Primary Subject Category",
+        subHuman: "Real Human",
+        subHumanDesc: "Skin pores, micro-expressions, blinking, fabric folds",
+        subAnimal: "Real Animal",
+        subAnimalDesc: "Fur/scales in wind, eye reflections, muscle anatomy",
+        lblRealismChips: "Real-World Anatomy & Physics Details (Click to toggle)",
+        btnToggleAll: "Select All",
+        step3Title: "Cinematography, Camera, Lighting & Aspect",
+        lblShotType: "Shot Type",
+        lblCamMotion: "Camera Movement",
+        lblCamLens: "Cinema Camera & Lens",
+        lblLighting: "Lighting & Atmosphere",
+        lblAspect: "Aspect Ratio",
+        lblDuration: "Duration & Frame Rate",
+        btnGenAI: "Generate Script & Prompt with AI",
+        btnGenInstant: "Instant Build (Offline Mode)",
+        monitorTitle: "Script & Prompt Output Monitor",
+        btnSave: "Save",
+        btnCopyAll: "Copy All",
+        videoStudioTitle: "Video Preview & Download Studio",
+        btnRenderSim: "Render Video Preview (Simulation)",
+        btnLoadFile: "Load Video File",
+        btnLoadUrl: "Load Video URL",
+        vidEmptyTitle: "Video Preview Player Ready",
+        vidEmptyDesc: "Click \"Render Video Preview (Simulation)\" to create a preview clip directly in your browser, or load a rendered video file/URL from Veo, Kling, or Hailuo AI.",
+        btnDownloadVid: "Download Video"
+      }
+    };
+
+    const REALISM_DATA = {
+      human: [
+        { id: "hp1", idLabel: "Tekstur Pori Kulit Alami", enText: "natural skin pores and subtle organic skin texture", active: true },
+        { id: "hp2", idLabel: "Helai Rambut Tertiup Angin", enText: "fine stray hair strands gently moving in the breeze", active: true },
+        { id: "hp3", idLabel: "Ekspresi Mikro Wajah", enText: "subtle authentic facial micro-expressions", active: true },
+        { id: "hp4", idLabel: "Kedipan Mata & Pantulan Cahaya", enText: "natural involuntary eye blinks with wet corneal light reflections", active: true },
+        { id: "hp5", idLabel: "Lipatan Pakaian Realistis", enText: "realistic cloth folds and natural garment weight reacting to motion", active: true },
+        { id: "hp6", idLabel: "Gerak Napas Alami", enText: "subtle chest and shoulder movement synchronized with breathing", active: false }
+      ],
+      animal: [
+        { id: "an1", idLabel: "Helai Bulu / Sisik Bergerak", enText: "individual fur strands or textured scales rippling naturally in the wind", active: true },
+        { id: "an2", idLabel: "Pantulan Cahaya Bola Mata", enText: "lifelike animal eyes with accurate environmental catchlights", active: true },
+        { id: "an3", idLabel: "Gerakan Otot Anatomis", enText: "anatomically accurate muscle flexion beneath the coat during motion", active: true },
+        { id: "an4", idLabel: "Telinga & Kumis Responsif", enText: "subtle twitching of ears and fine whiskers reacting to ambient sounds", active: true },
+        { id: "an5", idLabel: "Perilaku Alami Hewan", enText: "unscripted authentic wildlife posture and natural weight distribution", active: true }
+      ]
+    };
+
+    const SAMPLE_PRESETS = {
+      "human-golden": {
+        subject: "human",
+        idea: "Seorang wanita muda berdiri di tepi dermaga kayu saat matahari terbenam, angin laut menerpa helai rambutnya yang terurai, ia menoleh perlahan ke arah kamera dengan tatapan hangat dan senyum tipis.",
+        shot: "Medium close-up shot",
+        motion: "subtle organic handheld camera movement with natural micro-shakes",
+        lens: "shot on ARRI Alexa Mini LF, 35mm prime lens at f/1.8 shallow depth of field with natural optical bokeh",
+        light: "warm golden hour sunlight with cinematic rim light and subtle floating dust particles"
+      },
+      "tiger-mist": {
+        subject: "animal",
+        idea: "Seekor harimau Sumatera dewasa melangkah tenang menyusuri lantai hutan hujan tropis yang berkabut tipis di pagi hari, otot bahunya bergerak kuat di balik bulu belangnya yang lembap oleh embun.",
+        shot: "Low-angle tracking shot",
+        motion: "smooth Steadicam tracking shot following the subject",
+        lens: "shot on RED V-Raptor 8K VV, 85mm portrait telephoto lens at f/1.4",
+        light: "volumetric light rays piercing through light morning mist and humid air"
+      },
+      "rain-street": {
+        subject: "human",
+        idea: "Seorang pria paruh baya mengenakan jaket hujan kanvas tua berjalan pelan di trotoar kota saat senja gerimis, titik air hujan membasahi wajah dan kerah jaketnya sambil menatap lampu jalan yang memantul di aspal basah.",
+        shot: "Medium waist-up shot",
+        motion: "slow cinematic dolly push-in toward the subject",
+        lens: "shot on Kodak Vision3 500T 35mm celluloid film, 40mm anamorphic lens at f/2.0",
+        light: "moody blue hour twilight with wet reflective surfaces and light rain"
+      }
+    };
+
+    const BANNED_TERMS = [
+      "3d render", "3d", "unreal engine", "octane render", "cartoon", "anime",
+      "illustration", "hyper-smooth", "cgi", "animation", "pixar", "stylized"
+    ];
+
+    // =========================================================================
+    // 3. INITIALIZATION
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", function () {
+      const savedKey = safeStorage.getItem(API_STORAGE_KEY);
+      if (savedKey) {
+        document.getElementById("gemini-api-key").value = savedKey;
+      }
+      renderChips();
+      setupDropzoneEvents();
+      loadHistory();
+      handleGenerateScriptAndPrompt(false, true);
+    });
+
+    function saveUserApiKey() {
+      const val = (document.getElementById("gemini-api-key").value || "").trim();
+      if (val) {
+        safeStorage.setItem(API_STORAGE_KEY, val);
+        showToast("Gemini API Key tersimpan!", "success");
+      } else {
+        safeStorage.removeItem(API_STORAGE_KEY);
+        showToast("API Key dihapus (Mode Offline aktif).", "warn");
+      }
+    }
+
+    function getUserApiKey() {
+      return (document.getElementById("gemini-api-key").value || "").trim();
+    }
+
+    function showToast(message, type) {
+      const box = document.getElementById("toast-box");
+      if (!box) return;
+      const item = document.createElement("div");
+      item.className = "toast " + (type || "");
+      item.textContent = message;
+      box.appendChild(item);
+      setTimeout(function () {
+        item.style.opacity = "0";
+        item.style.transition = "opacity 0.25s";
+        setTimeout(function () { item.remove(); }, 260);
+      }, 3000);
+    }
+
+    // =========================================================================
+    // 4. UI CONTROLS & LANGUAGE SWITCHING
+    // =========================================================================
+    function setUiLanguage(lang) {
+      state.uiLang = lang;
+      document.getElementById("ui-lang-id").classList.toggle("active", lang === "id");
+      document.getElementById("ui-lang-en").classList.toggle("active", lang === "en");
+
+      const dict = I18N[lang] || I18N.id;
+      document.getElementById("ui-subtitle").textContent = dict.subtitle;
+
+      document.querySelectorAll("[data-i18n]").forEach(function (el) {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      document.getElementById("mode-t2v").classList.toggle("active", mode === "t2v");
+      document.getElementById("mode-i2v").classList.toggle("active", mode === "i2v");
+      document.getElementById("i2v-section").classList.toggle("hidden", mode !== "i2v");
+      updateStatusStrip();
+    }
+
+    function selectEngine(el) {
+      document.querySelectorAll("#engine-cards .choice-card").forEach(function (c) {
+        c.classList.remove("active");
+      });
+      el.classList.add("active");
+      state.targetEngine = el.getAttribute("data-engine");
+      updateStatusStrip();
+    }
+
+    function selectSubject(el) {
+      document.querySelectorAll("#subject-cards .choice-card").forEach(function (c) {
+        c.classList.remove("active");
+      });
+      el.classList.add("active");
+      state.subjectType = el.getAttribute("data-subject");
+      renderChips();
+    }
+
+    function renderChips() {
+      const container = document.getElementById("realism-chips");
+      const items = REALISM_DATA[state.subjectType] || REALISM_DATA.human;
+      container.innerHTML = "";
+      items.forEach(function (item) {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "chip" + (item.active ? " active" : "");
+        chip.setAttribute("data-en", item.enText);
+        chip.innerHTML = "<span>&#10003;</span> " + item.idLabel;
+        chip.onclick = function () {
+          chip.classList.toggle("active");
+        };
+        container.appendChild(chip);
+      });
+    }
+
+    function toggleAllChips() {
+      const chips = Array.from(document.querySelectorAll("#realism-chips .chip"));
+      const allActive = chips.every(function (c) { return c.classList.contains("active"); });
+      chips.forEach(function (c) {
+        c.classList.toggle("active", !allActive);
+      });
+    }
+
+    function onOutputLanguageChange() {
+      const mode = document.getElementById("output-lang-mode").value;
+      const hint = document.getElementById("output-lang-hint");
+      const idBlock = document.getElementById("block-indonesian-script");
+
+      if (mode === "bilingual") {
+        hint.textContent = "Master Prompt disusun dalam bahasa Inggris standar sinema agar akurat di Veo/Kling/Hailuo, disertai script & terjemahan lengkap Bahasa Indonesia.";
+        idBlock.classList.remove("hidden");
+      } else if (mode === "id-full") {
+        hint.textContent = "Seluruh bagian termasuk Master Prompt, Script Narasi, dan Arahan Kamera disusun dalam Bahasa Indonesia.";
+        idBlock.classList.remove("hidden");
+      } else {
+        hint.textContent = "Output ringkas dalam Bahasa Inggris teknis siap tempel langsung ke generator video AI.";
+        idBlock.classList.add("hidden");
+      }
+    }
+
+    function applySamplePreset(key) {
+      const p = SAMPLE_PRESETS[key];
+      if (!p) return;
+      const subjCard = document.querySelector('#subject-cards .choice-card[data-subject="' + p.subject + '"]');
+      if (subjCard) selectSubject(subjCard);
+
+      document.getElementById("scene-idea").value = p.idea;
+      document.getElementById("shot-type").value = p.shot;
+      document.getElementById("cam-motion").value = p.motion;
+      document.getElementById("cam-lens").value = p.lens;
+      document.getElementById("lighting").value = p.light;
+
+      handleGenerateScriptAndPrompt(false);
+      showToast("Preset adegan dimuat dan disusun!", "success");
+    }
+
+    function resetWorkspace() {
+      document.getElementById("scene-idea").value = "";
+      clearReferenceImage();
+      setMode("t2v");
+      handleGenerateScriptAndPrompt(false, true);
+      showToast("Workspace telah direset.", "warn");
+    }
+
+    // =========================================================================
+    // 5. REFERENCE IMAGE UPLOAD & DRAG-AND-DROP
+    // =========================================================================
+    function setupDropzoneEvents() {
+      const dz = document.getElementById("dropzone");
+      if (!dz) return;
+      dz.addEventListener("dragover", function (e) {
+        e.preventDefault();
+        dz.classList.add("dragover");
+      });
+      dz.addEventListener("dragleave", function () {
+        dz.classList.remove("dragover");
+      });
+      dz.addEventListener("drop", function (e) {
+        e.preventDefault();
+        dz.classList.remove("dragover");
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+          processReferenceFile(e.dataTransfer.files[0]);
+        }
+      });
+    }
+
+    function handleRefImageSelect(event) {
+      const file = event.target && event.target.files && event.target.files[0];
+      if (file) processReferenceFile(file);
+    }
+
+    function processReferenceFile(file) {
+      if (!file.type || !file.type.startsWith("image/")) {
+        showToast("Pilih file gambar yang valid (JPG, PNG, WEBP).", "warn");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const dataUrl = e.target.result;
+        state.refImageDataUrl = dataUrl;
+        state.refImageMime = file.type;
+        state.refImageBase64 = dataUrl.split(",")[1] || "";
+
+        const img = document.getElementById("ref-img-thumb");
+        img.onload = function () {
+          document.getElementById("ref-img-meta").textContent =
+            file.name + " (" + img.naturalWidth + "x" + img.naturalHeight + "px)";
+        };
+        img.src = dataUrl;
+
+        document.getElementById("dropzone-empty").classList.add("hidden");
+        document.getElementById("dropzone-preview").classList.remove("hidden");
+        document.getElementById("btn-analyze-photo").disabled = false;
+        showToast("Foto referensi berhasil dimuat.", "success");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearReferenceImage(event) {
+      if (event) event.stopPropagation();
+      state.refImageBase64 = null;
+      state.refImageMime = null;
+      state.refImageDataUrl = null;
+      const input = document.getElementById("ref-file-input");
+      if (input) input.value = "";
+      document.getElementById("ref-img-thumb").src = "";
+      document.getElementById("dropzone-empty").classList.remove("hidden");
+      document.getElementById("dropzone-preview").classList.add("hidden");
+      document.getElementById("btn-analyze-photo").disabled = true;
+    }
+
+    // =========================================================================
+    // 6. SAFE GEMINI API + AUTOMATIC OFFLINE CINEMATIC SYNTHESIS FALLBACK
+    // =========================================================================
+    async function callGeminiSafe(payload, timeoutMs) {
+      const key = getUserApiKey();
+      if (!key) throw new Error("API Key belum diisi");
+
+      const controller = new AbortController();
+      const timer = setTimeout(function () { controller.abort(); }, timeoutMs || 14000);
+      const url = "https://generativelanguage.googleapis.com/v1beta/models/" + GEMINI_MODEL + ":generateContent?key=" + encodeURIComponent(key);
+
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const json = await res.json();
+        const text = json && json.candidates && json.candidates[0] &&
+                     json.candidates[0].content && json.candidates[0].content.parts &&
+                     json.candidates[0].content.parts[0] && json.candidates[0].content.parts[0].text;
+        if (!text) throw new Error("Empty response");
+        return text;
+      } catch (err) {
+        clearTimeout(timer);
+        throw err;
+      }
+    }
+
+    function extractJsonObjectSafe(rawText) {
+      try {
+        return JSON.parse(rawText);
+      } catch (_) {
+        const match = String(rawText).match(/\{[\s\S]*\}/);
+        if (match) {
+          try {
+            return JSON.parse(match[0]);
+          } catch (_) {}
+        }
+        return null;
+      }
+    }
+
+    async function analyzeReferencePhoto() {
+      if (!state.refImageBase64) {
+        showToast("Unggah foto referensi terlebih dahulu.", "warn");
+        return;
+      }
+
+      const btn = document.getElementById("btn-analyze-photo");
+      const oldHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Menganalisis...';
+
+      try {
+        const promptText = "Anda adalah Sutradara Sinematografi & VFX. Analisis foto ini secara singkat dan akurat dalam Bahasa Indonesia untuk kebutuhan video AI Image-to-Video: jelaskan subjek utama (wajah/bulu, pakaian, ekspresi), pencahayaan, latar belakang, serta saran gerakan lanjutan yang halus dan realistis dalam 1 paragraf padat tanpa basa-basi.";
+        const payload = {
+          contents: [{
+            role: "user",
+            parts: [
+              { text: promptText },
+              { inlineData: { mimeType: state.refImageMime || "image/png", data: state.refImageBase64 } }
+            ]
+          }]
+        };
+
+        const result = await callGeminiSafe(payload, 14000);
+        const ideaEl = document.getElementById("scene-idea");
+        const prev = ideaEl.value.trim();
+        ideaEl.value = prev ? prev + "\n\n[Analisis Foto]: " + result.trim() : result.trim();
+        showToast("Analisis foto AI berhasil ditambahkan ke ide adegan!", "success");
+      } catch (_) {
+        const img = document.getElementById("ref-img-thumb");
+        const w = (img && img.naturalWidth) || 1280;
+        const h = (img && img.naturalHeight) || 720;
+        const orient = w >= h ? "lanskap sinematik (horizontal)" : "potret vertikal";
+        const subj = state.subjectType === "animal"
+          ? "subjek hewan asli dengan detail helai bulu alami, pantulan cahaya di bola mata, dan gerakan otot halus"
+          : "subjek manusia asli dengan tekstur pori kulit alami, helai rambut halus tertiup angin, kedipan mata natural, dan lipatan pakaian realistis";
+        const fallbackNote = "Mempertahankan komposisi " + orient + " (" + w + "x" + h + "px) dari foto referensi, menganimasikan " + subj + " dengan gerakan napas lembut, perubahan fokus mikro, dan pergeseran cahaya alami.";
+
+        const ideaEl = document.getElementById("scene-idea");
+        const prev = ideaEl.value.trim();
+        ideaEl.value = prev ? prev + "\n\n[Analisis Frame Referensi]: " + fallbackNote : fallbackNote;
+        showToast("Analisis frame lokal diterapkan ke deskripsi adegan.", "success");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = oldHtml;
+      }
+    }
+
+    function sanitizeAntiCgi(text) {
+      let out = String(text || "");
+      BANNED_TERMS.forEach(function (term) {
+        const rx = new RegExp("\\b" + term + "\\b", "gi");
+        out = out.replace(rx, "photorealistic live-action");
+      });
+      return out.replace(/\s+/g, " ").trim();
+    }
+
+    function gatherFormState() {
+      const activeChipsEn = Array.from(document.querySelectorAll("#realism-chips .chip.active"))
+        .map(function (c) { return c.getAttribute("data-en"); })
+        .filter(Boolean);
+
+      return {
+        mode: state.mode,
+        targetEngine: state.targetEngine,
+        subjectType: state.subjectType,
+        outputLang: document.getElementById("output-lang-mode").value,
+        lockConsistency: document.getElementById("lock-consistency").checked,
+        rawIdea: document.getElementById("scene-idea").value.trim(),
+        realismEn: activeChipsEn,
+        shotType: document.getElementById("shot-type").value,
+        camMotion: document.getElementById("cam-motion").value,
+        camLens: document.getElementById("cam-lens").value,
+        lighting: document.getElementById("lighting").value,
+        aspectRatio: document.getElementById("aspect-ratio").value,
+        durationSec: document.getElementById("duration-sec").value
+      };
+    }
+
+    function buildDeterministicOutput(cfg) {
+      const defaultIdea = cfg.subjectType === "animal"
+        ? "an authentic wild Sumatran tiger walking silently across a misty tropical forest floor at dawn"
+        : "an authentic young woman standing on a weathered wooden pier at sunset, looking gently toward the horizon as the ocean breeze moves her hair";
+
+      const sceneDescription = cfg.rawIdea || defaultIdea;
+      const realismPhrase = cfg.realismEn.length
+        ? "Featuring " + cfg.realismEn.join(", ") + "."
+        : "Featuring natural skin and fabric textures, organic micro-movements, and real-world physics.";
+
+      const modePrefix = cfg.mode === "i2v"
+        ? (cfg.lockConsistency
+            ? "Maintaining exact facial identity, wardrobe details, and background continuity from the reference frame, animate smooth natural continuation motion:"
+            : "Continuing naturally from the reference frame with fluid real-world motion:")
+        : "Authentic live-action cinema footage:";
+
+      const engineFocus = {
+        "Google Veo": "Seamless real-world physics, natural light falloff, and continuous organic motion throughout the shot.",
+        "Kling AI": "High-precision micro-expressions, consistent skin and hair fidelity, and steady optical lens perspective.",
+        "Hailuo AI": "Expressive natural body momentum, authentic weight distribution, and responsive environmental interaction."
+      }[cfg.targetEngine] || "";
+
+      const masterEn = sanitizeAntiCgi(
+        modePrefix + " " + cfg.shotType + ", " + cfg.camLens + ", capturing " + sceneDescription + ". " +
+        realismPhrase + " Illuminated by " + cfg.lighting + ", with " + cfg.camMotion +
+        " (" + cfg.durationSec + ", aspect ratio " + cfg.aspectRatio + "). " + engineFocus
+      );
+
+      const masterId =
+        (cfg.mode === "i2v"
+          ? "Mempertahankan konsistensi wajah, pakaian, dan latar dari gambar referensi dengan gerakan lanjutan alami: "
+          : "Rekaman film live-action autentik: ") +
+        cfg.shotType + ", menggunakan " + cfg.camLens + ", merekam " +
+        (cfg.rawIdea || (cfg.subjectType === "animal"
+          ? "seekor harimau Sumatera melangkah tenang di lantai hutan berkabut pagi"
+          : "seorang wanita muda berdiri di dermaga kayu saat matahari terbenam dengan hembusan angin laut")) +
+        ". Menampilkan tekstur pori kulit atau helai bulu alami, pantulan cahaya pada bola mata, gerakan otot anatomis, serta lipatan pakaian realistis. Pencahayaan " +
+        cfg.lighting + " dengan " + cfg.camMotion + " (" + cfg.durationSec + ", rasio " + cfg.aspectRatio + ").";
+
+      const idScriptText =
+        "• KONSEP ADEGAN: " + (cfg.rawIdea || "Subjek nyata dalam suasana pencahayaan sinematik alami.") + "\n" +
+        "• NARASI / VOICEOVER (ID): \"Di tengah cahaya senja yang hangat, setiap helai angin dan tatapan mata merekam kehidupan apa adanya—nyata, tenang, dan penuh jiwa.\"\n" +
+        "• TERJEMAHAN PROMPT (ID): " + masterId;
+
+      const negativeText = "cartoon, 3d render, cgi, unreal engine, animation, illustration, anime, plastic skin, airbrushed, hyper-smooth, deformed hands, extra limbs, distorted face, unnatural movement, morphing, flickering, blurry, watermark, text, low resolution";
+
+      const cameraNotesId =
+        "Mode " + (cfg.mode === "i2v" ? "Image-to-Video (kunci konsistensi frame awal)" : "Text-to-Video") +
+        " untuk " + cfg.targetEngine + ". Menggunakan " + cfg.shotType + " dengan spesifikasi " + cfg.camLens +
+        ". Pencahayaan: " + cfg.lighting + ". Fokus gerakan: " + cfg.camMotion + " (" + cfg.durationSec + ").";
+
+      const cameraNotesEn =
+        (cfg.mode === "i2v" ? "Image-to-Video mode (preserving start frame identity) " : "Text-to-Video mode ") +
+        "optimized for " + cfg.targetEngine + ". Shot with " + cfg.shotType + " (" + cfg.camLens + "), lit by " +
+        cfg.lighting + ", featuring " + cfg.camMotion + " at " + cfg.durationSec + ".";
+
+      if (cfg.outputLang === "id-full") {
+        return { master: masterId, idScript: idScriptText, negative: negativeText, cameraNotes: cameraNotesId };
+      }
+      if (cfg.outputLang === "en-only") {
+        return { master: masterEn, idScript: idScriptText, negative: negativeText, cameraNotes: cameraNotesEn };
+      }
+      return { master: masterEn, idScript: idScriptText, negative: negativeText, cameraNotes: cameraNotesId };
+    }
+
+    async function handleGenerateScriptAndPrompt(useAI, isSilentInit) {
+      const cfg = gatherFormState();
+      const btnAI = document.getElementById("btn-generate-ai");
+      const oldBtnHtml = btnAI ? btnAI.innerHTML : "";
+
+      if (useAI && btnAI) {
+        btnAI.disabled = true;
+        btnAI.innerHTML = '<span class="spinner"></span> Menyusun Script &amp; Prompt...';
+      }
+
+      let finalResult = null;
+      let usedFallback = false;
+
+      if (useAI) {
+        try {
+          const sysPrompt =
+            "You are a world-class Cinematography Director and VFX Supervisor specializing in 100% photorealistic live-action AI video prompts (Google Veo, Kling AI, Hailuo AI) for real humans and real animals. " +
+            "Include realistic skin pores, stray hair/fur strands in wind, micro-expressions, natural blinking, eye catchlights, realistic fabric folds, cinema lenses (ARRI/RED, 35mm/50mm/85mm f/1.8), and natural lighting. " +
+            "NEVER use banned CGI terms (3d render, unreal engine, cartoon, illustration, hyper-smooth, cgi) in masterPrompt. " +
+            "Respond ONLY with valid JSON containing keys: masterPrompt, indonesianScriptAndTranslation, negativePrompt, cameraDirectionSummary.";
+
+          const userMsg =
+            "Mode: " + (cfg.mode === "i2v" ? "Image-to-Video (preserve reference face, clothes, and background)" : "Text-to-Video") + "\n" +
+            "Target Generator: " + cfg.targetEngine + "\n" +
+            "Output Language Preference: " + cfg.outputLang + "\n" +
+            "Subject Type: " + cfg.subjectType + "\n" +
+            "Scene Idea: " + (cfg.rawIdea || "Photorealistic cinematic portrait in golden hour light") + "\n" +
+            "Realism Details: " + cfg.realismEn.join(", ") + "\n" +
+            "Shot & Camera: " + cfg.shotType + ", " + cfg.camMotion + ", " + cfg.camLens + "\n" +
+            "Lighting: " + cfg.lighting + " | Aspect: " + cfg.aspectRatio + " | Duration: " + cfg.durationSec;
+
+          const parts = [{ text: userMsg }];
+          if (cfg.mode === "i2v" && state.refImageBase64) {
+            parts.push({ inlineData: { mimeType: state.refImageMime || "image/png", data: state.refImageBase64 } });
+          }
+
+          const rawText = await callGeminiSafe({
+            contents: [{ role: "user", parts: parts }],
+            systemInstruction: { parts: [{ text: sysPrompt }] },
+            generationConfig: { responseMimeType: "application/json" }
+          }, 15000);
+
+          const parsed = extractJsonObjectSafe(rawText);
+          if (parsed && parsed.masterPrompt) {
+            finalResult = {
+              master: sanitizeAntiCgi(parsed.masterPrompt),
+              idScript: parsed.indonesianScriptAndTranslation || buildDeterministicOutput(cfg).idScript,
+              negative: parsed.negativePrompt || buildDeterministicOutput(cfg).negative,
+              cameraNotes: parsed.cameraDirectionSummary || buildDeterministicOutput(cfg).cameraNotes
+            };
+          } else {
+            throw new Error("Invalid JSON structure");
+          }
+        } catch (_) {
+          usedFallback = true;
+          finalResult = buildDeterministicOutput(cfg);
+        } finally {
+          if (btnAI) {
+            btnAI.disabled = false;
+            btnAI.innerHTML = oldBtnHtml;
+          }
+        }
+      } else {
+        finalResult = buildDeterministicOutput(cfg);
+      }
+
+      document.getElementById("out-master").textContent = finalResult.master;
+      document.getElementById("out-id-script").textContent = finalResult.idScript;
+      document.getElementById("out-negative").textContent = finalResult.negative;
+      document.getElementById("out-camera-notes").textContent = finalResult.cameraNotes;
+
+      onOutputLanguageChange();
+      updateCharacterCounter();
+      updateStatusStrip();
+
+      if (!isSilentInit) {
+        saveCurrentToHistory(true);
+        if (usedFallback) {
+          showToast("Disusun via Studio Engine Lokal (isi API Key di atas untuk AI penuh).", "success");
+        } else {
+          showToast("Script & Master Prompt berhasil dihasilkan!", "success");
+        }
+      }
+    }
+
+    function updateCharacterCounter() {
+      const len = (document.getElementById("out-master").textContent || "").trim().length;
+      document.getElementById("gen-char-count").textContent = len + " karakter";
+    }
+
+    function updateStatusStrip() {
+      const modeLabel = state.mode === "i2v" ? "Image-to-Video" : "Text-to-Video";
+      document.getElementById("gen-engine-status").textContent =
+        "● Aktif (" + state.targetEngine + " • " + modeLabel + ")";
+    }
+
+    // =========================================================================
+    // 7. CLIPBOARD COPY HELPERS
+    // =========================================================================
+    function copyToClipboardSafe(text, label) {
+      const buf = document.getElementById("copy-buffer");
+      buf.value = text;
+      buf.select();
+      buf.setSelectionRange(0, 99999);
+      try {
+        document.execCommand("copy");
+        showToast(label + " berhasil disalin!", "success");
+      } catch (_) {
+        showToast("Pilih teks dan tekan Ctrl+C untuk menyalin.", "warn");
+      }
+    }
+
+    function copySingleField(id, label) {
+      const text = (document.getElementById(id).textContent || "").trim();
+      copyToClipboardSafe(text, label);
+    }
+
+    function copyAllOutputs() {
+      const master = (document.getElementById("out-master").textContent || "").trim();
+      const idScript = (document.getElementById("out-id-script").textContent || "").trim();
+      const neg = (document.getElementById("out-negative").textContent || "").trim();
+      const cam = (document.getElementById("out-camera-notes").textContent || "").trim();
+
+      const combined =
+        "[MASTER PROMPT]\n" + master +
+        "\n\n[SCRIPT & NARASI BAHASA INDONESIA]\n" + idScript +
+        "\n\n[NEGATIVE PROMPT]\n" + neg +
+        "\n\n[ARAHAN KAMERA & GERAKAN]\n" + cam;
+
+      copyToClipboardSafe(combined, "Semua Script & Prompt");
+    }
+
+    // =========================================================================
+    // 8. INTEGRATED VIDEO PREVIEW & DOWNLOAD STUDIO
+    // =========================================================================
+    function detectSupportedVideoMime() {
+      if (typeof MediaRecorder === "undefined" || typeof MediaRecorder.isTypeSupported !== "function") {
+        return "";
+      }
+      const types = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm", "video/mp4"];
+      for (let i = 0; i < types.length; i++) {
+        if (MediaRecorder.isTypeSupported(types[i])) return types[i];
+      }
+      return "";
+    }
+
+    function formatFileSize(bytes) {
+      if (!bytes || bytes <= 0) return "-";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    function setVideoMetaUI(originLabel, format, size, res, canDownload) {
+      const pill = document.getElementById("video-source-pill");
+      pill.textContent = originLabel;
+      pill.style.background = canDownload ? "var(--emerald-dim)" : "rgba(255,255,255,0.06)";
+      pill.style.color = canDownload ? "#6ee7b7" : "var(--text-300)";
+      pill.style.borderColor = canDownload ? "rgba(16,185,129,0.45)" : "var(--border)";
+
+      document.getElementById("vid-meta-format").textContent = "Format: " + format;
+      document.getElementById("vid-meta-size").textContent = "Ukuran: " + size;
+      document.getElementById("vid-meta-res").textContent = "Resolusi: " + res;
+      document.getElementById("btn-download-video").disabled = !canDownload;
+
+      if (canDownload) {
+        document.getElementById("video-empty-state").classList.add("hidden");
+      }
+    }
+
+    function revokeCurrentVideoUrl() {
+      if (state.videoUrl && state.videoUrl.startsWith("blob:")) {
+        try { URL.revokeObjectURL(state.videoUrl); } catch (_) {}
+      }
+    }
+
+    async function renderPreviewSimulation() {
+      if (state.isRenderingSim) return;
+
+      const mime = detectSupportedVideoMime();
+      const canvas = document.getElementById("sim-canvas");
+      if (!mime || !canvas || typeof canvas.captureStream !== "function") {
+        showToast("Browser ini tidak mendukung perekaman MediaRecorder.", "warn");
+        return;
+      }
+
+      state.isRenderingSim = true;
+      const btn = document.getElementById("btn-render-sim");
+      const progWrap = document.getElementById("sim-progress-wrap");
+      const progFill = document.getElementById("sim-progress-fill");
+      const progPct = document.getElementById("sim-progress-pct");
+
+      btn.disabled = true;
+      progWrap.classList.remove("hidden");
+      progFill.style.width = "0%";
+      progPct.textContent = "0%";
+
+      const aspect = document.getElementById("aspect-ratio").value;
+      if (aspect === "9:16") {
+        canvas.width = 720;
+        canvas.height = 1280;
+      } else if (aspect === "2.39:1") {
+        canvas.width = 1280;
+        canvas.height = 536;
+      } else {
+        canvas.width = 1280;
+        canvas.height = 720;
+      }
+
+      const ctx = canvas.getContext("2d");
+      const cfg = gatherFormState();
+      const fps = 30;
+      const durationSec = 4;
+      const totalFrames = fps * durationSec;
+
+      let refImg = null;
+      if (state.refImageDataUrl) {
+        refImg = new Image();
+        refImg.src = state.refImageDataUrl;
+        await new Promise(function (resolve) {
+          if (refImg.complete) resolve();
+          else {
+            refImg.onload = resolve;
+            refImg.onerror = resolve;
+          }
+        });
+      }
+
+      const particles = Array.from({ length: 36 }, function (_, i) {
+        return {
+          x: (i * 173) % canvas.width,
+          y: (i * 97) % canvas.height,
+          r: 1.5 + (i % 3),
+          vx: 0.35 + (i % 4) * 0.15,
+          vy: -0.2 + (i % 3) * 0.1,
+          a: 0.2 + (i % 5) * 0.08
+        };
+      });
+
+      const stream = canvas.captureStream(fps);
+      const recorder = new MediaRecorder(stream, { mimeType: mime });
+      const chunks = [];
+      recorder.ondataavailable = function (e) {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+
+      const stopped = new Promise(function (resolve) {
+        recorder.onstop = resolve;
+      });
+
+      recorder.start();
+
+      function paintFrame(f) {
+        const t = f / totalFrames;
+        const w = canvas.width;
+        const h = canvas.height;
+
+        const bg = ctx.createLinearGradient(0, 0, w, h);
+        bg.addColorStop(0, "#09090f");
+        bg.addColorStop(0.55, "#171724");
+        bg.addColorStop(1, "#22170a");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        if (refImg && refImg.naturalWidth > 0) {
+          const zoom = 1.03 + Math.sin(t * Math.PI) * 0.08;
+          const panX = (t - 0.5) * (w * 0.04);
+          const panY = Math.cos(t * Math.PI * 2) * (h * 0.015);
+          const ir = refImg.naturalWidth / refImg.naturalHeight;
+          const cr = w / h;
+          let dw, dh;
+          if (ir > cr) {
+            dh = h * zoom;
+            dw = dh * ir;
+          } else {
+            dw = w * zoom;
+            dh = dw / ir;
+          }
+          ctx.save();
+          ctx.globalAlpha = 0.85;
+          ctx.drawImage(refImg, (w - dw) / 2 + panX, (h - dh) / 2 + panY, dw, dh);
+          ctx.restore();
+        }
+
+        const lightX = w * (0.25 + t * 0.5);
+        const sun = ctx.createRadialGradient(lightX, h * 0.25, 10, lightX, h * 0.25, w * 0.55);
+        sun.addColorStop(0, "rgba(245, 158, 11, 0.25)");
+        sun.addColorStop(0.6, "rgba(234, 88, 12, 0.06)");
+        sun.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = sun;
+        ctx.fillRect(0, 0, w, h);
+
+        particles.forEach(function (p) {
+          const px = (p.x + p.vx * f * 1.6) % w;
+          const py = (p.y + p.vy * f * 1.6 + h) % h;
+          ctx.fillStyle = "rgba(254, 243, 199, " + p.a + ")";
+          ctx.beginPath();
+          ctx.arc(px, py, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        ctx.strokeStyle = "rgba(245, 158, 11, 0.35)";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(26, 26, w - 52, h - 52);
+
+        ctx.fillStyle = "rgba(9, 9, 13, 0.72)";
+        ctx.fillRect(26, h - 108, w - 52, 82);
+
+        ctx.fillStyle = "#fbbf24";
+        ctx.font = "bold 16px monospace";
+        ctx.fillText("CINEFORGE SIMULASI • " + cfg.targetEngine.toUpperCase() + " • " + aspect, 44, h - 78);
+
+        ctx.fillStyle = "#f4f4f7";
+        ctx.font = "15px sans-serif";
+        const snippet = (cfg.rawIdea || "Sinematografi Fotorealistik • Pratinjau Gerak Kamera").slice(0, 68);
+        ctx.fillText(snippet, 44, h - 52);
+
+        const tc = (f / fps).toFixed(2).padStart(5, "0");
+        ctx.fillStyle = "#6ee7b7";
+        ctx.font = "bold 15px monospace";
+        ctx.fillText("REC 00:00:" + tc + " / 24FPS", w - 240, 56);
+      }
+
+      let frameIdx = 0;
+      await new Promise(function (resolve) {
+        const iv = setInterval(function () {
+          if (frameIdx >= totalFrames) {
+            clearInterval(iv);
+            resolve();
+            return;
+          }
+          paintFrame(frameIdx);
+          const pct = Math.min(100, Math.round(((frameIdx + 1) / totalFrames) * 100));
+          progFill.style.width = pct + "%";
+          progPct.textContent = pct + "%";
+          frameIdx++;
+        }, 1000 / fps);
+      });
+
+      recorder.stop();
+      await stopped;
+
+      const blob = new Blob(chunks, { type: mime });
+      revokeCurrentVideoUrl();
+      state.videoBlob = blob;
+      state.videoExt = mime.indexOf("mp4") !== -1 ? "mp4" : "webm";
+      state.videoUrl = URL.createObjectURL(blob);
+      state.videoOrigin = "simulation";
+
+      const player = document.getElementById("studio-video-player");
+      player.src = state.videoUrl;
+      player.load();
+      player.play().catch(function () {});
+
+      setVideoMetaUI(
+        "Simulasi Pratinjau Lokal",
+        state.videoExt.toUpperCase(),
+        formatFileSize(blob.size),
+        canvas.width + "x" + canvas.height + " (" + durationSec + "d)",
+        true
+      );
+
+      state.isRenderingSim = false;
+      btn.disabled = false;
+      showToast("Video pratinjau berhasil dirender dan siap diunduh!", "success");
+    }
+
+    function handleLocalVideoUpload(event) {
+      const file = event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+      if (!file.type || !file.type.startsWith("video/")) {
+        showToast("Harap pilih file video yang valid (MP4, WEBM, MOV).", "warn");
+        return;
+      }
+
+      revokeCurrentVideoUrl();
+      state.videoBlob = file;
+      state.videoExt = file.name.indexOf(".") !== -1 ? file.name.split(".").pop().toLowerCase() : "mp4";
+      state.videoUrl = URL.createObjectURL(file);
+      state.videoOrigin = "upload";
+
+      const player = document.getElementById("studio-video-player");
+      player.onloadedmetadata = function () {
+        setVideoMetaUI(
+          "File Video Lokal",
+          state.videoExt.toUpperCase(),
+          formatFileSize(file.size),
+          (player.videoWidth || "-") + "x" + (player.videoHeight || "-"),
+          true
+        );
+      };
+      player.src = state.videoUrl;
+      player.load();
+
+      setVideoMetaUI("File Video Lokal", state.videoExt.toUpperCase(), formatFileSize(file.size), "Memuat...", true);
+      showToast("Video lokal dimuat ke pemutar pratinjau.", "success");
+    }
+
+    function loadExternalVideoUrl() {
+      const input = document.getElementById("ext-video-url");
+      const url = (input.value || "").trim();
+      if (!url) {
+        showToast("Masukkan tautan URL video terlebih dahulu.", "warn");
+        input.focus();
+        return;
+      }
+
+      revokeCurrentVideoUrl();
+      state.videoBlob = null;
+      state.videoUrl = url;
+      const clean = url.split("?")[0].toLowerCase();
+      const extMatch = clean.match(/\.(mp4|webm|mov|m4v|ogg)$/);
+      state.videoExt = extMatch ? extMatch[1] : "mp4";
+      state.videoOrigin = "url";
+
+      const player = document.getElementById("studio-video-player");
+      player.onloadedmetadata = function () {
+        setVideoMetaUI(
+          "Tautan URL Eksternal",
+          state.videoExt.toUpperCase(),
+          "Stream URL",
+          (player.videoWidth || "-") + "x" + (player.videoHeight || "-"),
+          true
+        );
+      };
+      player.onerror = function () {
+        showToast("URL video tidak dapat diputar langsung (periksa tautan/CORS).", "warn");
+      };
+      player.src = url;
+      player.load();
+
+      setVideoMetaUI("Tautan URL Eksternal", state.videoExt.toUpperCase(), "Stream URL", "Memuat...", true);
+      showToast("URL video dimuat ke pemutar pratinjau.", "success");
+    }
+
+    function triggerDownload(href, filename) {
+      const a = document.createElement("a");
+      a.href = href;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    async function downloadActiveVideo() {
+      if (!state.videoUrl || state.videoOrigin === "none") {
+        showToast("Belum ada video untuk diunduh.", "warn");
+        return;
+      }
+
+      const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+      const filename = "cineforge-" + state.videoOrigin + "-" + stamp + "." + state.videoExt;
+
+      if (state.videoBlob) {
+        const tempUrl = URL.createObjectURL(state.videoBlob);
+        triggerDownload(tempUrl, filename);
+        setTimeout(function () { URL.revokeObjectURL(tempUrl); }, 1500);
+        showToast("Mengunduh video: " + filename, "success");
+        return;
+      }
+
+      try {
+        const resp = await fetch(state.videoUrl);
+        if (!resp.ok) throw new Error("Fetch failed");
+        const blob = await resp.blob();
+        const tempUrl = URL.createObjectURL(blob);
+        triggerDownload(tempUrl, filename);
+        setTimeout(function () { URL.revokeObjectURL(tempUrl); }, 1500);
+        showToast("Video berhasil diunduh: " + filename, "success");
+      } catch (_) {
+        triggerDownload(state.videoUrl, filename);
+        showToast("Membuka unduhan video dari tautan.", "warn");
+      }
+    }
+
+    function exportPromptFile(format) {
+      const cfg = gatherFormState();
+      const master = (document.getElementById("out-master").textContent || "").trim();
+      const idScript = (document.getElementById("out-id-script").textContent || "").trim();
+      const neg = (document.getElementById("out-negative").textContent || "").trim();
+      const cam = (document.getElementById("out-camera-notes").textContent || "").trim();
+      const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+
+      let content = "";
+      let mime = "text/plain;charset=utf-8";
+      let filename = "cineforge-script-prompt-" + stamp + ".txt";
+
+      if (format === "json") {
+        content = JSON.stringify({
+          exportedAt: new Date().toISOString(),
+          targetEngine: cfg.targetEngine,
+          mode: cfg.mode,
+          aspectRatio: cfg.aspectRatio,
+          duration: cfg.durationSec,
+          masterPrompt: master,
+          indonesianScript: idScript,
+          negativePrompt: neg,
+          cameraAndMotionNotes: cam
+        }, null, 2);
+        mime = "application/json;charset=utf-8";
+        filename = "cineforge-script-prompt-" + stamp + ".json";
+      } else {
+        content =
+          "TARGET GENERATOR: " + cfg.targetEngine + " (" + cfg.mode.toUpperCase() + ")\n" +
+          "RASIO & DURASI  : " + cfg.aspectRatio + " | " + cfg.durationSec + "\n\n" +
+          "[MASTER PROMPT]\n" + master + "\n\n" +
+          "[SCRIPT & NARASI BAHASA INDONESIA]\n" + idScript + "\n\n" +
+          "[NEGATIVE PROMPT]\n" + neg + "\n\n" +
+          "[ARAHAN KAMERA & GERAKAN]\n" + cam;
+      }
+
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      triggerDownload(url, filename);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+      showToast("Paket diekspor: " + filename, "success");
+    }
+
+    // =========================================================================
+    // 9. SAVED SCENE HISTORY DRAWER
+    // =========================================================================
+    function loadHistory() {
+      try {
+        const raw = safeStorage.getItem(HISTORY_KEY);
+        state.history = raw ? JSON.parse(raw) : [];
+      } catch (_) {
+        state.history = [];
+      }
+      renderHistoryList();
+    }
+
+    function saveCurrentToHistory(silent) {
+      const master = (document.getElementById("out-master").textContent || "").trim();
+      const idScript = (document.getElementById("out-id-script").textContent || "").trim();
+      const neg = (document.getElementById("out-negative").textContent || "").trim();
+      const cam = (document.getElementById("out-camera-notes").textContent || "").trim();
+      const idea = (document.getElementById("scene-idea").value || "").trim();
+
+      if (!master) return;
+      if (state.history.length > 0 && state.history[0].master === master) {
+        if (!silent) showToast("Adegan ini sudah ada di riwayat.", "warn");
+        return;
+      }
+
+      state.history.unshift({
+        id: Date.now(),
+        time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
+        title: idea ? idea.slice(0, 52) + (idea.length > 52 ? "..." : "") : "Adegan Sinematik",
+        engine: state.targetEngine,
+        mode: state.mode.toUpperCase(),
+        master: master,
+        idScript: idScript,
+        neg: neg,
+        cam: cam
+      });
+
+      if (state.history.length > 30) state.history.pop();
+      safeStorage.setItem(HISTORY_KEY, JSON.stringify(state.history));
+      renderHistoryList();
+      if (!silent) showToast("Adegan disimpan ke riwayat!", "success");
+    }
+
+    function renderHistoryList() {
+      const list = document.getElementById("history-list");
+      document.getElementById("hist-badge").textContent = state.history.length;
+
+      if (state.history.length === 0) {
+        list.innerHTML = '<div style="text-align:center; padding: 36px 12px; color: var(--text-400); font-size: 12px;">Belum ada riwayat adegan tersimpan.</div>';
+        return;
+      }
+
+      list.innerHTML = state.history.map(function (item) {
+        return (
+          '<div class="hist-item">' +
+            '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">' +
+              '<span style="font-family:var(--font-mono); font-size:10px; color:var(--amber-bright);">' + item.engine + ' • ' + item.mode + ' • ' + item.time + '</span>' +
+              '<button type="button" class="btn btn-sm" style="padding:2px 7px; color:#fb7185;" onclick="deleteHistoryItem(' + item.id + ')">&times;</button>' +
+            '</div>' +
+            '<div style="font-size:12px; font-weight:700; margin-bottom:4px;">' + escapeHtml(item.title) + '</div>' +
+            '<div style="font-size:11px; color:var(--text-400); margin-bottom:8px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">' + escapeHtml(item.master) + '</div>' +
+            '<div style="display:flex; gap:6px;">' +
+              '<button type="button" class="btn btn-sm" style="flex:1;" onclick="restoreHistoryItem(' + item.id + ')">Muat ke Monitor</button>' +
+              '<button type="button" class="btn btn-amber-soft btn-sm" onclick="copyHistoryPrompt(' + item.id + ')">Salin</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function restoreHistoryItem(id) {
+      const found = state.history.find(function (x) { return x.id === id; });
+      if (!found) return;
+      document.getElementById("out-master").textContent = found.master;
+      document.getElementById("out-id-script").textContent = found.idScript || "";
+      document.getElementById("out-negative").textContent = found.neg;
+      document.getElementById("out-camera-notes").textContent = found.cam;
+      updateCharacterCounter();
+      toggleHistoryDrawer();
+      showToast("Adegan dimuat ke monitor.", "success");
+    }
+
+    function copyHistoryPrompt(id) {
+      const found = state.history.find(function (x) { return x.id === id; });
+      if (found) copyToClipboardSafe(found.master, "Master Prompt");
+    }
+
+    function deleteHistoryItem(id) {
+      state.history = state.history.filter(function (x) { return x.id !== id; });
+      safeStorage.setItem(HISTORY_KEY, JSON.stringify(state.history));
+      renderHistoryList();
+    }
+
+    function clearHistory() {
+      state.history = [];
+      safeStorage.removeItem(HISTORY_KEY);
+      renderHistoryList();
+      showToast("Riwayat adegan dibersihkan.", "warn");
+    }
+
+    function toggleHistoryDrawer() {
+      const drawer = document.getElementById("history-drawer");
+      const backdrop = document.getElementById("drawer-backdrop");
+      const open = !drawer.classList.contains("open");
+      drawer.classList.toggle("open", open);
+      backdrop.classList.toggle("open", open);
+    }
+  </script>
+</body>
+</html>
